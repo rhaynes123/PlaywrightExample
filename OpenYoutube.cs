@@ -1,14 +1,14 @@
+#:package Microsoft.Playwright@1.*
 #:package xunit@2.9
-#:package Microsoft.NET.Test.Sdk@17.*
-#:package Microsoft.Playwright.Xunit@1.*
+#:property JsonSerializerIsReflectionEnabledByDefault=true
 
-// 2. Bring in your namespaces
 using Microsoft.Playwright;
-using Microsoft.Playwright.Xunit;
 using Xunit;
-public class Tests : PageTest
+
+await new Tests().MyTest();
+
+public class Tests
 {
-    [Fact]
     public async Task MyTest()
     {
         using var playwright = await Playwright.CreateAsync();
@@ -19,16 +19,19 @@ public class Tests : PageTest
             SlowMo = 800
         });
 
-        var page = await browser.NewPageAsync(new()
+        var Page = await browser.NewPageAsync(new()
         {
             ViewportSize = new ViewportSize { Width = 1280, Height = 800 }
         });
-        await page.GotoAsync("https://www.youtube.com/");
-        await page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).ClickAsync();
-        await page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).FillAsync("C #");
-        await page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).PressAsync("Enter");
-        await page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).FillAsync("dotnet");
-        await page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).PressAsync("Enter");
+        
+        await Page.GotoAsync("https://www.youtube.com/");
+        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).FillAsync("C #");
+        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).PressAsync("Enter");
+        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).FillAsync("dotnet");
+        await Page.GetByRole(AriaRole.Combobox, new() { Name = "Search" }).PressAsync("Enter");
+        await Page.WaitForURLAsync("**search_query=dotnet**");
+
+        Assert.Contains("dotnet", await Page.TitleAsync());
     }
 };
-//Console.WriteLine("Running Tests");
